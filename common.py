@@ -34,7 +34,7 @@ def load_config():
 
 class Archive:
     def __init__(self, base):
-        self.base = Path(os.path.expanduser(base))
+        self.base = Path(os.path.expanduser(base)).resolve()
         self.fonti = self.base / "fonti"
         self.testo = self.base / "testo"
         self.wiki = self.base / "wiki"
