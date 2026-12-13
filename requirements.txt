@@ -1,0 +1,5 @@
+pypdf>=4.0
+pypdfium2>=4.0
+python-docx>=1.1
+Pillow>=10.0
+ocrmac>=1.0; sys_platform == "darwin"

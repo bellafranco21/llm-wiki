@@ -1,0 +1,35 @@
+# LLM Wiki — archivio di casa (tutto locale)
+
+Wiki personale secondo il metodo "LLM wiki" di Karpathy: i documenti originali restano in `~/Archivio/fonti/`,
+Gemma (LM Studio, sul Mac mini) li legge e mantiene pagine markdown collegate in `~/Archivio/wiki/`,
+e risponde alle domande citando il documento originale. **Nessun dato esce dal Mac.**
+
+## Cartelle (`~/Archivio`, permessi solo per il proprietario)
+
+```
+fonti/        documenti originali (mai modificati)
+  tasse/  assicurazioni/auto/  assicurazioni/casa/  casa/  auto/  scuola/  regali/  da-smistare/
+testo/        testo estratto (PDF + OCR di macOS per le scansioni)
+wiki/         indice.md, registro.md, pagine per argomento, fonti/ (una scheda per documento)
+```
+
+Si possono creare sotto-cartelle (es. `tasse/2026/`): l'argomento lo decide la prima cartella.
+In `da-smistare/` Gemma propone l'argomento nel registro, senza spostare il file.
+
+## Comandi
+
+- `wiki status` — documenti, pagine, spazio
+- `wiki ingest` — legge i documenti nuovi o modificati e aggiorna il wiki
+- `wiki ask "Quanto paghiamo di tasse?"` — risposta con le fonti
+- `wiki lint` — scadenze (60 giorni), conflitti, link rotti, documenti non letti
+- `wiki prova` — prova completa con 3 documenti finti, in una cartella temporanea
+
+## Privacy
+
+- Solo LM Studio su 127.0.0.1; nessuna API esterna.
+- Numeri di contratto, polizza, fiscali e IBAN nel wiki: solo le ultime 4 cifre.
+- I dati non sono nel repository git (il codice è qui, i dati in `~/Archivio`).
+
+## Installazione
+
+`./setup.sh` (una volta). Modello e lingua in `config.json`.

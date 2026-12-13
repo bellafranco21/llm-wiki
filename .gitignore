@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+# never commit personal data
+Archivio/
+fonti/
+testo/
+*.stato.json

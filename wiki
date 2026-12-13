@@ -1,0 +1,4 @@
+#!/bin/bash
+# Launcher: ./wiki ingest | ask "..." | lint | status
+DIR="$(cd "$(dirname "$0")" && pwd)"
+exec "$DIR/.venv/bin/python" "$DIR/wiki.py" "$@"

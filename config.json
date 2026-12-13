@@ -1,0 +1,9 @@
+{
+  "archive_dir": "~/Archivio",
+  "lmstudio_url": "http://127.0.0.1:1234",
+  "model": "google/gemma-4-12b",
+  "model_ttl_seconds": 3600,
+  "timeout_seconds": 600,
+  "chunk_chars": 6000,
+  "wiki_language": "italiano"
+}
