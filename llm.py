@@ -1,5 +1,7 @@
 """Client for LM Studio (local only). JIT loading with TTL: never pre-loads the model."""
 import json
+import re
+import time
 import urllib.error
 import urllib.request
 
@@ -40,15 +42,20 @@ class LocalLLM:
         if not self._announced:
             self.progress("Caricamento Gemma in corso… (la prima risposta può richiedere ~1 minuto)")
             self._announced = True
+        t0 = time.time()
         data = self._post({
             "model": self.model,
             "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
             "temperature": 0.2,
+            "reasoning_effort": "none",       # no hidden reasoning: much faster (same as Funfi)
             "max_tokens": max_tokens,
             "ttl": self.ttl,
             "stream": False,
         })
         try:
-            return data["choices"][0]["message"]["content"].strip()
+            content = data["choices"][0]["message"]["content"]
         except (KeyError, IndexError):
             raise LLMError("Risposta di LM Studio non valida")
+        out = (data.get("usage") or {}).get("completion_tokens", "?")
+        self.progress(f"  Gemma: {time.time() - t0:.0f} s, {out} token")
+        return re.sub(r"<think>.*?</think>", "", content or "", flags=re.S).strip()

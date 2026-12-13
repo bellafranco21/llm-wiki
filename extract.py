@@ -1,5 +1,6 @@
 """Text extraction: PDF text layer, OCR (macOS Vision via ocrmac) for scans and images."""
 import subprocess
+import time
 import sys
 import tempfile
 from pathlib import Path
@@ -22,9 +23,20 @@ def ocr_available():
         return False
 
 
-def _ocr_image(image):
+def _ocr_once(image, level):
     from ocrmac import ocrmac
-    res = ocrmac.OCR(image, language_preference=OCR_LANGS).recognize()
+    return ocrmac.OCR(image, recognition_level=level, language_preference=OCR_LANGS).recognize()
+
+
+def _ocr_image(image):
+    # Vision can occasionally return nothing (e.g. under memory pressure): retry, then fast mode
+    res = []
+    for attempt, level in enumerate(("accurate", "accurate", "fast")):
+        if attempt:
+            time.sleep(2)
+        res = _ocr_once(image, level)
+        if sum(len(r[0]) for r in res) >= 20:
+            break
     # res: [(text, confidence, (x, y, w, h))], origin bottom-left -> sort top-to-bottom, left-to-right
     rows = sorted(res, key=lambda r: (-round(r[2][1] + r[2][3], 2), r[2][0]))
     return "\n".join(r[0] for r in rows)
