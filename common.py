@@ -19,6 +19,7 @@ TOPICS = {
     "auto": ("auto", "Auto"),
     "scuola": ("scuola", "Scuola"),
     "regali": ("regali", "Regali"),
+    "telefonia": ("telefonia", "Telefonia"),
 }
 INBOX = "da-smistare"
 SOURCE_DIRS = list(TOPICS) + [INBOX]
@@ -103,7 +104,10 @@ def topic_for(rel_path):
     for key in sorted(TOPICS, key=len, reverse=True):
         if folder == key or folder.startswith(key + "/"):
             return TOPICS[key]
-    return None
+    top = folder.split("/", 1)[0]
+    if not top or top == INBOX:
+        return None
+    return slugify(top), top.replace("-", " ").replace("_", " ").capitalize()   # folders added by hand: own topic
 
 
 # ---- masking of contract / policy / tax / account numbers ----------------------

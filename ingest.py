@@ -136,6 +136,7 @@ def ingest_one(archive, llm, cfg, src, progress):
 
 
 def run_ingest(archive, llm, cfg, progress=print):
+    archive.init()                                  # creates any folder added in a newer version (idempotent)
     stato = archive.load_stato()
     todo = []
     for src in archive.sources():

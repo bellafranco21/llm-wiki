@@ -8,12 +8,12 @@ e risponde alle domande citando il documento originale. **Nessun dato esce dal M
 
 ```
 fonti/        documenti originali (mai modificati)
-  tasse/  assicurazioni/auto/  assicurazioni/casa/  casa/  auto/  scuola/  regali/  da-smistare/
+  tasse/  assicurazioni/auto/  assicurazioni/casa/  casa/  auto/  scuola/  regali/  telefonia/  da-smistare/
 testo/        testo estratto (PDF + OCR di macOS per le scansioni)
 wiki/         indice.md, registro.md, pagine per argomento, fonti/ (una scheda per documento)
 ```
 
-Si possono creare sotto-cartelle (es. `tasse/2026/`): l'argomento lo decide la prima cartella.
+Si possono creare sotto-cartelle (es. `tasse/2026/`) e nuove cartelle a mano: l'argomento lo decide la prima cartella (una cartella nuova diventa un argomento nuovo).
 In `da-smistare/` Gemma propone l'argomento nel registro, senza spostare il file.
 
 ## Comandi

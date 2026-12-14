@@ -65,6 +65,8 @@ class TestHelpers(unittest.TestCase):
         self.assertEqual(topic_for("assicurazioni/auto/a.pdf")[0], "assicurazione-auto")
         self.assertEqual(topic_for("tasse/2026/avis.pdf")[0], "tasse")
         self.assertIsNone(topic_for("da-smistare/x.pdf"))
+        self.assertEqual(topic_for("telefonia/fattura.pdf"), ("telefonia", "Telefonia"))
+        self.assertEqual(topic_for("Banca Online/x.pdf"), ("banca-online", "Banca online"))
         self.assertEqual(source_slug("assicurazioni/casa/Contrat Habitation é.pdf"),
                          "assicurazioni-casa-contrat-habitation-e")
 
