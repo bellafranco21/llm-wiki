@@ -158,6 +158,15 @@ class TestPipeline(unittest.TestCase):
         self.assertEqual(regenerate_index(self.archive), (0, 0))
 
 
+class TestPrivacyGuard(unittest.TestCase):
+    def test_git_save_refuses_personal_files(self):
+        from maintenance import is_private
+        for p in ("fonti/tasse/avis.pdf", "wiki/tasse.md", "testo/x.txt", ".stato.json", "scan.pdf", "foto.jpg"):
+            self.assertTrue(is_private(p), p)
+        for p in ("ingest.py", "README.md", "tests/fixtures/contrat-auto.pdf"):
+            self.assertFalse(is_private(p), p)
+
+
 @unittest.skipUnless(os.environ.get("WIKI_E2E") == "1", "end-to-end con LM Studio: WIKI_E2E=1")
 class TestEndToEnd(unittest.TestCase):
     """Real Gemma, synthetic fixtures, temporary archive (never ~/Archivio)."""

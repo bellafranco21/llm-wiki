@@ -33,3 +33,7 @@ In `da-smistare/` Gemma propone l'argomento nel registro, senza spostare il file
 ## Installazione
 
 `./setup.sh` (una volta). Modello e lingua in `config.json`.
+
+## GitHub
+
+Repository privato `bellafranco21/llm-wiki` (solo codice). Si salva dall'Home Hub (**⇪ Salva su GitHub**, `maintenance.git_save`): l'archivio, il testo estratto, le pagine del wiki e qualsiasi PDF/foto fuori da `tests/fixtures/` vengono bloccati anche se `.gitignore` fosse sbagliato.
