@@ -23,6 +23,8 @@ In `da-smistare/` Gemma propone l'argomento nel registro, senza spostare il file
 - `wiki ask "Quanto paghiamo di tasse?"` — risposta con le fonti
 - `wiki lint` — scadenze (60 giorni), conflitti, link rotti, documenti non letti
 - `wiki prova` — prova completa con 3 documenti finti, in una cartella temporanea
+- `wiki verifica` — ricontrolla numeri e date di tutte le pagine contro i documenti (senza AI)
+- `wiki backup ora | auto | login | stato` — backup dell'archivio (di solito lo gestisce l'Home Hub)
 
 ## Privacy
 
@@ -37,3 +39,11 @@ In `da-smistare/` Gemma propone l'argomento nel registro, senza spostare il file
 ## GitHub
 
 Repository privato `bellafranco21/llm-wiki` (solo codice). Si salva dall'Home Hub (**⇪ Salva su GitHub**, `maintenance.git_save`): l'archivio, il testo estratto, le pagine del wiki e qualsiasi PDF/foto fuori da `tests/fixtures/` vengono bloccati anche se `.gitignore` fosse sbagliato.
+
+## Accuratezza: controllo automatico di numeri e date
+
+Dopo ogni lettura il codice (non Gemma) controlla che ogni importo, numero e data scritto nelle pagine si trovi nel testo del documento (`verify.py`: formati italiani, francesi e inglesi normalizzati). Se non lo trova, la riga viene segnata **⚠ da verificare (non trovato nel documento: …)**; `wiki lint`, `wiki status` e l'Hub (📂 Archivio) contano e elencano le pagine da controllare.
+
+## Backup
+
+`backup.py` (stesso sistema di Liste di famiglia): ogni notte una copia di `~/Archivio` in `~/Backups/llm-wiki/` (30 copie, permessi 600); ogni 24 h una copia cifrata AES-256 su OneDrive (cartella dell'app › `llm-wiki`), verificata decifrandola. Password: quella del backup di Liste di famiglia nel Portachiavi (oppure una propria: `security add-generic-password -a llm-wiki -s llm-wiki-backup -w`). Lo avvia l'Home Hub ogni 15 minuti (`wiki backup auto`); OneDrive si collega da Hub → 📂 Archivio → ☁️ Collega OneDrive. Ripristino: istruzioni in testa a `backup.py`.

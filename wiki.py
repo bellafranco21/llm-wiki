@@ -18,6 +18,10 @@ def main(argv=None):
     a.add_argument("domanda", nargs="+")
     sub.add_parser("lint", help="controlli: scadenze, conflitti, link, documenti non letti")
     sub.add_parser("status", help="stato e spazio occupato")
+    b = sub.add_parser("backup", help="backup dell'archivio: ora | auto | login | stato")
+    b.add_argument("azione", choices=["ora", "auto", "login", "stato"])
+    b.add_argument("--json", action="store_true")
+    sub.add_parser("verifica", help="ricontrolla numeri e date di tutte le pagine contro i documenti (senza AI)")
     sub.add_parser("prova", help="prova completa con Gemma su 3 documenti finti (non tocca l'archivio)")
     args = ap.parse_args(argv)
 
@@ -47,7 +51,30 @@ def main(argv=None):
         print(f"LLM Wiki v{VERSION} — {archive.base}")
         print(f"Documenti in fonti/: {len(srcs)} (letti: {sum(1 for s in srcs if archive.rel(s) in stato)})")
         print(f"Pagine wiki: {len(pages)} · ultimo ingest: {last or 'mai'}")
+        from verify import count_flags
+        flags = sum(count_flags(p.read_text()) for p in pages)
+        print(f"Dati da verificare (⚠): {flags}" + (" — vedi `wiki lint`" if flags else ""))
         print(f"Spazio: fonti {human(dir_size(archive.fonti))} · testo {human(dir_size(archive.testo))} · wiki {human(dir_size(archive.wiki))}")
+        return 0
+    if args.cmd == "backup":
+        import json as _json
+        import backup
+        if args.azione == "login":
+            return backup.login_blocking()
+        if args.azione == "stato":
+            st = backup.status()
+            print(_json.dumps(st, ensure_ascii=False) if args.json else
+                  f"Locale: {st['local']['copies']} copie, ultima {st['local']['last'] or 'mai'} {st['local']['error']}\n"
+                  f"OneDrive: {'collegato' if st['cloud']['connected'] else 'non collegato'}, ultima {st['cloud']['last'] or 'mai'} {st['cloud']['error']}")
+            return 0
+        msgs = backup.run_due() if args.azione == "auto" else \
+            [backup.run_local()["message"]] + ([backup.run_cloud()["message"]] if backup.status()["cloud"]["connected"] else [])
+        for m in msgs:
+            print(m)
+        return 1 if any("non riuscito" in m for m in msgs) else 0
+    if args.cmd == "verifica":
+        from verify import recheck_archive
+        recheck_archive(archive)
         return 0
     if args.cmd == "lint":
         from lint import run_lint

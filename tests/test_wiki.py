@@ -131,6 +131,8 @@ class TestPipeline(unittest.TestCase):
         self.assertIn("## Documenti", self.archive.indice.read_text())
         self.assertTrue((self.archive.testo / "assicurazioni/auto/contrat-auto.pdf.txt").exists())
         self.assertEqual(broken_links(self.archive), [])
+        # the fake summary has values that are not in the document: marked for checking, never silently kept
+        self.assertIn("⚠ da verificare", page)
         n = len(llm.calls)
         self.assertEqual(run_ingest(self.archive, llm, self.cfg, progress=lambda m: None), (0, 0))
         self.assertEqual(len(llm.calls), n)               # unchanged files skipped
@@ -153,6 +155,15 @@ class TestPipeline(unittest.TestCase):
         answer, sources = ask(self.archive, FakeLLM(), self.cfg, "Quanto paghiamo?", progress=lambda m: None)
         self.assertIn("318,40", answer)
         self.assertIn("fonti/assicurazioni/casa/c.pdf", sources)
+
+    def test_recheck_existing_pages(self):
+        from ingest import run_ingest
+        from verify import MARK, recheck_archive
+        run_ingest(self.archive, FakeLLM(), self.cfg, progress=lambda m: None)
+        page = self.archive.wiki_fonti / "assicurazioni-auto-contrat-auto.md"
+        page.write_text(page.read_text().replace(MARK, "").replace("(non trovato nel documento: ", "(x: "))
+        self.assertGreater(recheck_archive(self.archive, progress=lambda m: None), 0)
+        self.assertIn(MARK, page.read_text())
 
     def test_regenerate_index_empty(self):
         self.assertEqual(regenerate_index(self.archive), (0, 0))

@@ -6,6 +6,7 @@ import re
 from common import (INBOX, TOPICS, chunk_text, frontmatter, mask_numbers, parse_frontmatter,
                     regenerate_index, sha256, source_slug, strip_fences, topic_for)
 from extract import ExtractError, extract_text
+from verify import check_page
 
 RULES = """Regole assolute:
 - Usa SOLO informazioni presenti nel testo fornito. Non inventare nulla. Se un dato manca scrivi "non indicato".
@@ -113,8 +114,12 @@ def ingest_one(archive, llm, cfg, src, progress):
     page = frontmatter(page_meta) + f"# {page_meta['titolo']}\n\n"
     page += f"Documento originale: [{src.name}](../../fonti/{rel.replace(' ', '%20')})\n\n"
     page += mask_numbers(body) + "\n"
+    page, flags = check_page(page, text)                  # every amount/date must be in the document (code, not AI)
     (archive.wiki_fonti / f"{slug}.md").write_text(page)
     log = [f"`{rel}` → scheda `fonti/{slug}.md` ({method})"]
+    if flags:
+        log.append(f"⚠ {flags} dati da verificare nella scheda `fonti/{slug}.md`")
+        progress(f"⚠ {flags} dati da verificare nella scheda fonti/{slug}.md")
 
     if topic:
         topic_slug, title = topic
@@ -125,6 +130,10 @@ def ingest_one(archive, llm, cfg, src, progress):
         updated = llm.chat(TOPIC_SYS.format(lang=lang, title=title, link=link),
                            f"PAGINA ATTUALE:\n{current}\n\nNUOVA SCHEDA ({link}):\n{page}", 3000)
         updated = mask_numbers(strip_fences(updated))
+        updated, tflags = check_page(updated, text, current)     # new values must come from this document or the page
+        if tflags:
+            log.append(f"⚠ {tflags} dati da verificare in `{topic_slug}.md`")
+            progress(f"⚠ {tflags} dati da verificare in {topic_slug}.md")
         if link not in updated:   # guarantee traceability even if Gemma forgot the link
             updated += f"\n\nFonti: [{page_meta['titolo']}]({link})\n"
         tpath.write_text(updated.rstrip() + "\n")

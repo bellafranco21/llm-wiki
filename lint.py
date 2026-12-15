@@ -3,6 +3,7 @@ import datetime as dt
 import re
 
 from common import broken_links, sha256
+from verify import count_flags
 
 _ISO = re.compile(r"\b(\d{4}-\d{2}-\d{2})\b")
 
@@ -15,7 +16,7 @@ def deadlines(archive, today, horizon_days=60):
         if not m:
             continue
         for line in m.group(1).splitlines():
-            for d in _ISO.findall(line):
+            for d in dict.fromkeys(_ISO.findall(line)):
                 try:
                     day = dt.date.fromisoformat(d)
                 except ValueError:
@@ -51,6 +52,12 @@ def run_lint(archive, progress=print, today=None):
                 conflicts.append(p.relative_to(archive.wiki).as_posix())
     report.append(f"Conflitti segnalati: {len(conflicts)}" + (f" ({', '.join(sorted(set(conflicts)))})" if conflicts else ""))
 
+    to_check = sorted((p.relative_to(archive.wiki).as_posix(), count_flags(p.read_text()))
+                      for p in archive.wiki.rglob("*.md") if p.name != "registro.md")
+    to_check = [(page, n) for page, n in to_check if n]
+    report.append(f"Dati da verificare (⚠ non trovati nel documento): {sum(n for _, n in to_check)}")
+    report += [f"  · {page}: {n}" for page, n in to_check]
+
     no_source = [p.name for p in archive.wiki.glob("*.md")
                  if p.name not in ("indice.md", "registro.md") and "fonti/" not in p.read_text()]
     report.append(f"Pagine senza fonti: {len(no_source)}" + (f" ({', '.join(no_source)})" if no_source else ""))
@@ -62,5 +69,5 @@ def run_lint(archive, progress=print, today=None):
     for line in report:
         progress(line)
     archive.log(["lint: " + "; ".join(l for l in report if not l.startswith("  ·"))])
-    return {"pending": pending, "soon": soon, "past": past, "conflicts": conflicts,
+    return {"to_check": to_check, "pending": pending, "soon": soon, "past": past, "conflicts": conflicts,
             "no_source": no_source, "broken": bad}
