@@ -8,7 +8,7 @@ e risponde alle domande citando il documento originale. **Nessun dato esce dal M
 
 ```
 fonti/        documenti originali (mai modificati)
-  tasse/  assicurazioni/auto/  assicurazioni/casa/  casa/  auto/  scuola/  regali/  telefonia/  da-smistare/
+  tasse/  assicurazioni/auto/  assicurazioni/casa/  assicurazioni/scolastica/  casa/  auto/  scuola/  regali/  telefonia/  da-smistare/
 testo/        testo estratto (PDF + OCR di macOS per le scansioni)
 wiki/         indice.md, registro.md, pagine per argomento, fonti/ (una scheda per documento)
 ```
@@ -47,3 +47,7 @@ Dopo ogni lettura il codice (non Gemma) controlla che ogni importo, numero e dat
 ## Backup
 
 `backup.py` (stesso sistema di Liste di famiglia): ogni notte una copia di `~/Archivio` in `~/Backups/llm-wiki/` (30 copie, permessi 600); ogni 24 h una copia cifrata AES-256 su OneDrive (cartella dell'app › `llm-wiki`), verificata decifrandola. Password: quella del backup di Liste di famiglia nel Portachiavi (oppure una propria: `security add-generic-password -a llm-wiki -s llm-wiki-backup -w`). Lo avvia l'Home Hub ogni 15 minuti (`wiki backup auto`); OneDrive si collega da Hub → 📂 Archivio → ☁️ Collega OneDrive. Ripristino: istruzioni in testa a `backup.py`.
+
+## Risposte con citazioni
+
+`wiki ask` dà a Gemma le pagine del wiki **e** i passaggi del testo originale più vicini alla domanda, con il numero di pagina (`[Pagina N]` scritto all'ingest). Ogni dato importante è seguito da *(documento, pag. N)* e da una breve citazione «…»; l'elenco "Fonti" indica le pagine citate. Nell'Home Hub ogni documento citato ha il pulsante 📄 per aprirlo.

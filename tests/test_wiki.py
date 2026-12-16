@@ -165,6 +165,19 @@ class TestPipeline(unittest.TestCase):
         self.assertGreater(recheck_archive(self.archive, progress=lambda m: None), 0)
         self.assertIn(MARK, page.read_text())
 
+    def test_excerpts_and_citations(self):
+        from ask import cite, excerpts
+        (self.archive.testo / "tasse").mkdir(parents=True, exist_ok=True)
+        (self.archive.testo / "tasse/avis.pdf.txt").write_text(
+            "[Pagina 1]\nAvis d'impôt 2026\nIntroduction générale du document fiscal.\n\n"
+            "[Pagina 2]\nImpôt sur le revenu net : 6 480 EUR\nReste à payer : 380 EUR avant le 15/09/2026.\n")
+        text, used = excerpts(self.archive, ["fonti/tasse/avis.pdf"], "Quanto resta da pagare di impôt?", "380")
+        self.assertIn("[D1 p.2]", text)
+        self.assertEqual(used["D1 p.2"], ("fonti/tasse/avis.pdf", 2))
+        answer, cited = cite("Restano 380 € [D1 p.2] «Reste à payer : 380 EUR» [wiki] e altro [D9 p.9].", used)
+        self.assertEqual(answer, "Restano 380 € (avis.pdf, pag. 2) «Reste à payer : 380 EUR» e altro .")
+        self.assertEqual(cited, {"fonti/tasse/avis.pdf": [2]})
+
     def test_regenerate_index_empty(self):
         self.assertEqual(regenerate_index(self.archive), (0, 0))
 

@@ -15,6 +15,7 @@ TOPICS = {
     "tasse": ("tasse", "Tasse e imposte"),
     "assicurazioni/auto": ("assicurazione-auto", "Assicurazione auto"),
     "assicurazioni/casa": ("assicurazione-casa", "Assicurazione casa"),
+    "assicurazioni/scolastica": ("assicurazione-scolastica", "Assicurazione scolastica ed extrascolastica"),
     "casa": ("casa", "Casa"),
     "auto": ("auto", "Auto"),
     "scuola": ("scuola", "Scuola"),
